@@ -1,0 +1,16 @@
+version: "2"
+sql:
+  - engine: postgresql
+    schema: db/migrations/core
+    queries: db/queries/core
+    gen:
+      go:
+        package: coredb
+        out: internal/db/core
+  - engine: postgresql
+    schema: [db/migrations/core, db/migrations/app]
+    queries: db/queries/app
+    gen:
+      go:
+        package: appdb
+        out: internal/db/app
