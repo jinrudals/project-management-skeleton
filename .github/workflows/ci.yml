@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: oven-sh/setup-bun@v2
+      - run: make setup
+      - run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - run: make check
+      - name: Artifact consistency
+        run: python3 scripts/check_artifacts.py docs/greenfield
+      - name: Generated files are up to date
+        run: |
+          cd frontend && bun run gen:api
+          git diff --exit-code
+      - name: Secret scan
+        run: gitleaks detect --redact

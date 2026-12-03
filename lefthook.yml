@@ -1,0 +1,22 @@
+pre-commit:
+  commands:
+    check:
+      run: make check
+    secrets:
+      run: gitleaks protect --staged --redact
+
+commit-msg:
+  commands:
+    conventional:
+      run: |
+        head -1 {1} | grep -Eq '^(feat|fix|docs|chore|refactor|test|build|ci|perf|style|revert)(\([^)]+\))?!?: .+' \
+          || { echo "commit message must follow Conventional Commits"; exit 1; }
+
+pre-push:
+  commands:
+    no-main:
+      use_stdin: true
+      run: |
+        while read -r local_ref _ remote_ref _; do
+          [ "$remote_ref" = "refs/heads/main" ] && { echo "pushing to main is blocked; use a branch and PR"; exit 1; }
+        done < /dev/stdin; exit 0
