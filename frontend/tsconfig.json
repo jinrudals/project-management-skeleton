@@ -2,7 +2,7 @@
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
 		"strict": true,
-		"types": ["bun"]
+		"types": ["bun", "$app/types"]
 	},
 	"include": ["src", "vite.config.ts"]
 }
